@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy Birthday 🎂</title>
+
+    <!-- Google Fonts: Dancing Script (tiêu đề) + Quicksand (nội dung), đều hỗ trợ tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap&subset=vietnamese"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- Nền bầu trời sao dùng chung cho mọi màn (vẽ bằng Canvas trong script.js) -->
+    <canvas id="sky"></canvas>
+
+    <!-- Hàng nến lung linh dọc mép dưới màn hình (tạo bằng JS) -->
+    <div id="candle-row" class="candle-row" aria-hidden="true"></div>
+
+    <!-- Lớp pháo giấy (confetti) phủ trên cùng, không chặn click -->
+    <canvas id="confetti"></canvas>
+
+    <!-- Nút bật/tắt nhạc nền (luôn ở góc trên bên phải) -->
+    <button id="music-toggle" class="music-toggle" aria-label="Bật/tắt nhạc">
+      <span class="music-icon">🔇</span>
+    </button>
+
+    <!-- Chấm tiến trình 6 màn -->
+    <div id="progress" class="progress" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- ============================ MÀN 1: MỞ ĐẦU ============================ -->
+    <section id="scene-1" class="scene">
+      <div class="scene-inner">
+        <p class="eyebrow">✨ Hôm nay là một ngày thật đặc biệt ✨</p>
+        <h1 id="intro-title" class="title-art typing"></h1>
+        <ul id="intro-wishes" class="intro-wishes"></ul>
+        <button id="btn-start" class="btn btn-glow hidden-btn">Bắt đầu ✨</button>
+      </div>
+    </section>
+
+    <!-- ============================ MÀN 2: BÁNH KEM ============================ -->
+    <section id="scene-2" class="scene">
+      <div class="scene-inner">
+        <h2 class="title-art small">Bánh kem của bạn đây 🎂</h2>
+        <p class="hint">Chạm vào từng cây nến để thắp lửa nhé!</p>
+
+        <!-- Chỗ đặt bánh. Chiếc bánh sẽ được "chuyển" sang màn 3 bằng JS -->
+        <div id="cake-slot-2" class="cake-slot">
+          <div id="cake" class="cake">
+            <div class="cake-glow"></div>
+            <div class="plate"></div>
+            <div class="tier tier-1">
+              <div class="frosting"></div>
+              <!-- Tên người nhận viết bằng kem trên tầng dưới -->
+              <div id="cake-name" class="cake-text cake-name" data-bind="recipientName"></div>
+            </div>
+            <div class="tier tier-2">
+              <div class="frosting"></div>
+              <div class="cake-text cake-greeting">Happy Birthday</div>
+            </div>
+            <div class="tier tier-3"><div class="frosting"></div></div>
+            <!-- Các cây nến được tạo bằng JS theo candleCount trong config.js -->
+            <div id="candles" class="candles"></div>
+          </div>
+        </div>
+
+        <p id="candle-counter" class="counter"></p>
+        <div class="btn-row">
+          <button id="btn-light-all" class="btn btn-ghost">🔥 Thắp nến</button>
+          <button id="btn-wish" class="btn btn-glow hidden-btn">
+            Ước nguyện &amp; Thổi nến 🌠
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ MÀN 3: ƯỚC NGUYỆN ============================ -->
+    <section id="scene-3" class="scene">
+      <div class="scene-inner">
+        <p id="wish-text" class="wish-text">
+          Hãy nhắm mắt lại và ước một điều thật đẹp nhé...
+        </p>
+        <div id="cake-slot-3" class="cake-slot"></div>
+        <button id="btn-blow" class="btn btn-glow">🌬️ Thổi nến</button>
+        <p class="hint small">Giữ hoặc bấm nút để thổi</p>
+      </div>
+    </section>
+
+    <!-- ============================ MÀN 4: PHÁO HOA ============================ -->
+    <section id="scene-4" class="scene scene-fireworks">
+      <canvas id="fireworks"></canvas>
+      <div class="fw-text">
+        <h1 class="title-art neon">
+          Happy Birthday<br /><span data-bind="recipientName"></span>!
+        </h1>
+        <p class="hint">Chạm bất kỳ đâu để bắn thêm pháo hoa 🎆</p>
+      </div>
+      <button id="btn-gift" class="btn btn-glow btn-corner">Nhận quà ngay 🎁</button>
+    </section>
+
+    <!-- ============================ MÀN 5: HỘP QUÀ ============================ -->
+    <section id="scene-5" class="scene">
+      <div class="scene-inner">
+        <h2 id="gift-hint" class="title-art small">Có một món quà dành cho bạn...</h2>
+
+        <div class="gift-stage">
+          <!-- Hộp quà vẽ bằng CSS -->
+          <div id="gift" class="gift" role="button" tabindex="0" aria-label="Mở hộp quà">
+            <div class="gift-rays"></div>
+            <div class="gift-lid">
+              <div class="bow"><span class="knot"></span></div>
+            </div>
+            <div class="gift-box"></div>
+          </div>
+
+          <!-- Tấm thiệp bay lên khi mở hộp -->
+          <div id="gift-card" class="gift-card">
+            <div class="gift-card-emoji">💝</div>
+            <h3>Gửi <span data-bind="recipientName"></span></h3>
+            <p id="gift-message" class="gift-message"></p>
+          </div>
+        </div>
+
+        <button id="btn-final" class="btn btn-glow hidden-btn">Xem lời nhắn cuối 💌</button>
+      </div>
+    </section>
+
+    <!-- ============================ MÀN 6: THIỆP KẾT ============================ -->
+    <section id="scene-6" class="scene">
+      <div class="scene-inner">
+        <article class="glass-card">
+          <h2 class="title-art">Happy Birthday 💖</h2>
+          <div id="final-letter" class="final-letter"></div>
+          <p class="signature">
+            Thân gửi từ:
+            <strong data-bind="senderName"></strong>
+          </p>
+        </article>
+        <button id="btn-replay" class="btn btn-ghost">↺ Xem lại từ đầu</button>
+      </div>
+    </section>
+
+    <!-- config.js phải nạp TRƯỚC script.js -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
